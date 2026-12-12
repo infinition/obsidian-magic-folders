@@ -1,8 +1,8 @@
 {
     "id": "magic-folders",
     "name": "Magic Folders",
-    "version": "1.2.2",
-    "minAppVersion": "1.0.0",
+    "version": "1.2.3",
+    "minAppVersion": "1.8.0",
     "description": "Create virtual smart folders that dynamically display files based on tags, links, or custom filters.",
     "author": "Fabien Polly (Infinition)",
     "authorUrl": "https://github.com/infinition",

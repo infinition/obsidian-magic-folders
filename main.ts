@@ -668,7 +668,7 @@ class MagicFoldersSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 		const t = this.plugin.t.bind(this.plugin);
-		containerEl.createEl('h2', { text: t('settings_title') });
+		new Setting(containerEl).setName(t('settings_title')).setHeading();
 
 		new Setting(containerEl)
 			.setName(t('settings_show_tooltips_name'))
@@ -798,7 +798,6 @@ class MagicFoldersSettingTab extends PluginSettingTab {
 export default class MagicFoldersPlugin extends Plugin {
 	settings: MagicFoldersSettings;
 	virtualElements: HTMLElement[] = [];
-	styleEl: HTMLStyleElement | null = null;
 	fileExplorerButton: HTMLElement | null = null;
 	refreshTimeout: NodeJS.Timeout | null = null;
 	matchedFiltersCache: Map<string, Map<string, MagicFilter[]>> = new Map();
@@ -838,7 +837,6 @@ export default class MagicFoldersPlugin extends Plugin {
 	async onload() {
 		console.log("Loading Magic Folders plugin");
 		await this.loadSettings();
-		this.injectStyles();
 		setTimeout(() => {
 			this.addSettingTab(new MagicFoldersSettingTab(this.app, this));
 		}, 0);
@@ -920,7 +918,6 @@ export default class MagicFoldersPlugin extends Plugin {
 			this._revealBlockCount = 1;
 			this.unblockRevealInFolder(this.getFileExplorer());
 		}
-		if (this.styleEl) this.styleEl.remove();
 		if (this.fileExplorerButton) this.fileExplorerButton.remove();
 		if (this.refreshTimeout) {
 			clearTimeout(this.refreshTimeout);
@@ -1099,449 +1096,6 @@ export default class MagicFoldersPlugin extends Plugin {
 				}
 			}
 		}
-	}
-
-	injectStyles() {
-		this.styleEl = document.createElement("style");
-		this.styleEl.id = "magic-folders-styles";
-		this.styleEl.textContent = `
-			/* Agrandissement de la fen\xEAtre modale */
-			.modal.magic-folder-modal {
-				min-width: 600px;
-				max-width: 900px;
-				min-height: 600px;
-				display: flex;
-				flex-direction: column;
-			}
-			.modal-content.magic-folder-modal,
-			.magic-folder-modal {
-				overflow-y: auto;
-				box-sizing: border-box;
-			}
-			body.magic-folder-edit-modal-open .modal-bg {
-				background-color: transparent !important;
-				backdrop-filter: none !important;
-			}
-			.magic-folder-modal .setting-item {
-				border-top: none;
-				padding: 12px 0;
-			}
-			.magic-folder-modal .setting-item {
-				flex-direction: column;
-				align-items: stretch;
-			}
-			.magic-folder-modal .setting-item-info {
-				width: 100%;
-				margin-bottom: 6px;
-			}
-			.magic-folder-modal .setting-item-name {
-				margin-bottom: 2px;
-			}
-			.emoji-picker-container {
-				margin: 12px 0 24px 0;
-				width: 100%;
-				display: flex;
-				flex-direction: column;
-				align-items: stretch;
-				gap: 8px;
-			}
-			.emoji-picker-container input {
-				width: 100%;
-				margin-bottom: 10px;
-				font-size: 16px;
-				padding: 6px 10px;
-				border-radius: 6px;
-				border: 1px solid var(--background-modifier-border);
-			}
-			.emoji-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-				gap: 8px;
-				height: 200px;
-				min-height: 200px;
-				max-height: 200px;
-				overflow-y: scroll !important;
-				margin-bottom: 10px;
-				background: var(--background-secondary);
-				border: 1px solid var(--background-modifier-border);
-				border-radius: 8px;
-				padding: 8px;
-				align-content: start;
-			}
-			.emoji-btn {
-				font-size: 28px;
-				background: var(--background-modifier-hover);
-				border: none;
-				border-radius: 8px;
-				cursor: pointer;
-				padding: 6px 0;
-				transition: background 0.15s, box-shadow 0.15s;
-			}
-			\.emoji-btn.selected {
-				background: var(--interactive-accent);
-				box-shadow: 0 0 0 2px var(--text-accent);
-			}
-			.custom-icon-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-				gap: 8px;
-				margin-top: 6px;
-				width: 100%;
-				min-width: 0;
-				justify-items: center;
-			}
-			.custom-icon-btn {
-				background: var(--background-modifier-hover);
-				border: 1px solid var(--background-modifier-border);
-				border-radius: 6px;
-				padding: 6px;
-				cursor: pointer;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				min-height: 40px;
-			}
-			.magic-custom-icon-control {
-				width: 100%;
-				min-width: 0;
-			}
-			.magic-custom-icon-setting .setting-item-control {
-				display: block;
-				width: 100%;
-			}
-			.magic-custom-icon-setting {
-				flex-direction: column;
-				align-items: stretch;
-			}
-			.magic-custom-icon-setting .setting-item-info {
-				width: 100%;
-				margin-bottom: 6px;
-			}
-			.magic-custom-icon-setting .setting-item-name {
-				margin-bottom: 2px;
-			}
-			.magic-custom-icon-wrap {
-				display: flex;
-				flex-direction: column;
-				gap: 10px;
-				width: 100%;
-			}
-			.custom-icon-btn.selected {
-				box-shadow: 0 0 0 2px var(--text-accent);
-				border-color: var(--text-accent);
-				background: var(--background-secondary);
-			}
-			.magic-folder-custom-icon {
-				object-fit: contain;
-			}
-			.custom-icon-btn .magic-folder-custom-icon {
-				width: 28px;
-				height: 28px;
-			}
-			.magic-custom-icon-preview-row {
-				display: flex;
-				align-items: center;
-				gap: 12px;
-				margin: 4px 0 0 0;
-				width: 100%;
-			}
-			.magic-custom-icon-size {
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				flex: 1;
-			}
-			.magic-custom-icon-size input[type="range"] {
-				width: 100%;
-			}
-			.magic-custom-icon-ratio {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				margin-left: 6px;
-				white-space: nowrap;
-			}
-			.magic-custom-icon-offset {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				margin-left: 6px;
-				white-space: nowrap;
-			}
-			.magic-custom-icon-offset input[type="range"] {
-				width: 120px;
-			}
-			.magic-folder-color-input {
-				width: 42px;
-				height: 32px;
-				border: none;
-				background: transparent;
-				padding: 0;
-				margin-left: 8px;
-				cursor: pointer;
-			}
-			.magic-folder-color-opacity {
-				display: flex;
-				align-items: center;
-				gap: 8px;
-				margin-top: 6px;
-			}
-			.magic-folder-color-opacity input[type="range"] {
-				width: 140px;
-			}
-			.magic-folder-custom-icon.is-loading {
-				opacity: 0.5;
-			}
-			.magic-folder-icon-only .nav-folder-title-content {
-				display: none !important;
-			}
-			.magic-file-new .nav-file-title {
-				font-weight: 900;
-				border: none;
-				border-radius: 0;
-				background: transparent;
-				margin: 2px 0;
-			}
-			.magic-folder-new-badge {
-				font-size: 10px;
-				background: var(--interactive-accent);
-				color: white;
-				padding: 1px 5px;
-				border-radius: 10px;
-				margin-left: 6px;
-			}
-			.magic-folder-new-badge.is-hidden {
-				display: none;
-			}
-			.modal-button-container {
-				display: flex;
-				justify-content: flex-end;
-				gap: 16px;
-				margin-top: 32px;
-				padding-top: 12px;
-				padding-bottom: 12px;
-				position: sticky;
-				bottom: 0;
-				background: var(--background-primary);
-				border-top: 1px solid var(--background-modifier-border);
-				z-index: 10;
-			}
-			.magic-folder-create-btn {
-				color: var(--text-muted);
-				transition: color 0.2s ease;
-			}
-			.magic-folder-create-btn:hover {
-				color: var(--text-accent);
-			}
-			.magic-folder-item {
-				position: relative;
-			}
-			.magic-folder-item .nav-folder-title {
-				border-left: 3px solid var(--magic-folder-color-bg, var(--text-accent));
-				margin-left: -3px;
-				/* Default color-mix logic for light theme */
-				background: linear-gradient(90deg, 
-					color-mix(in srgb, var(--magic-folder-color-bg, var(--text-accent)) 15%, transparent) 0%,
-					transparent 100%
-				);
-			}
-			/* Dark theme specific override to ensure overlay is visible and correct */
-			.theme-dark .magic-folder-item .nav-folder-title {
-				background: linear-gradient(90deg, 
-					color-mix(in srgb, var(--magic-folder-color-bg, var(--text-accent)) 15%, transparent) 0%,
-					transparent 100%
-				);
-			}
-			.magic-folder-item .nav-folder-title:hover {
-				background: linear-gradient(90deg, 
-					color-mix(in srgb, var(--magic-folder-color-bg, var(--text-accent)) 25%, transparent) 0%,
-					transparent 100%
-				);
-			}
-			.magic-folder-item .magic-folder-icon {
-				color: var(--magic-folder-color, var(--text-accent));
-				margin-right: 4px;
-				display: inline-flex;
-				align-items: center;
-			}
-			.magic-folder-item .magic-folder-icon svg {
-				width: 14px;
-				height: 14px;
-			}
-			.magic-folder-item .nav-folder-title-content {
-				color: var(--magic-folder-color, var(--text-accent)) !important;
-				font-weight: 500;
-			}
-			.magic-folder-item .magic-file-count {
-				font-size: 10px;
-				color: var(--text-muted);
-				margin-left: 6px;
-				background: var(--background-modifier-hover);
-				padding: 1px 6px;
-				border-radius: 10px;
-			}
-			.magic-folder-item .nav-file-title {
-				opacity: 0.9;
-				position: relative;
-			}
-			.magic-folder-item .nav-file-title.is-active {
-				background-color: var(--background-modifier-active-hover) !important;
-				border-radius: 4px;
-			}
-			.magic-folder-item .nav-file.is-active > .nav-file-title {
-				background-color: var(--background-modifier-active-hover) !important;
-				border-radius: 4px;
-			}
-			.magic-folder-item .nav-file-title:hover {
-				opacity: 1;
-				background-color: var(--background-modifier-hover);
-			}
-			.magic-folder-item.is-being-dragged {
-				opacity: 0.6;
-			}
-			.magic-folder-item.magic-drop-target > .nav-folder-title {
-				outline: 2px dashed var(--interactive-accent);
-				outline-offset: 2px;
-				background-color: var(--background-modifier-hover);
-			}
-			.magic-file-tags-tooltip {
-				position: fixed;
-				left: 0;
-				top: 0;
-				transform: translateX(-50%) translateY(-100%);
-				background: var(--background-primary);
-				border: 1px solid var(--background-modifier-border);
-				border-radius: 8px;
-				padding: 6px 10px;
-				font-size: 11px;
-				white-space: nowrap;
-				z-index: 999999 !important;
-				box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-				opacity: 0;
-				visibility: hidden;
-				transition: opacity 0.15s ease, visibility 0.15s ease;
-				pointer-events: none;
-			}
-			.magic-file-tags-tooltip.is-visible {
-				opacity: 1 !important;
-				visibility: visible !important;
-			}
-			.magic-file-tags-tooltip::after {
-				content: '';
-				position: absolute;
-				top: 100%;
-				left: 50%;
-				transform: translateX(-50%);
-				border: 6px solid transparent;
-				border-top-color: var(--background-modifier-border);
-			}
-			.magic-file-tags-tooltip .tag-pill {
-				display: inline-block;
-				background: var(--magic-folder-color, var(--text-accent));
-				color: white;
-				padding: 2px 8px;
-				border-radius: 12px;
-				margin: 2px;
-				font-size: 10px;
-				font-weight: 500;
-			}
-			.magic-help-row {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 8px;
-				margin: 8px 0 6px 0;
-			}
-			.magic-help-text {
-				font-size: 12px;
-				color: var(--text-muted);
-			}
-			.magic-help-wrap {
-				position: relative;
-				display: inline-flex;
-				align-items: center;
-			}
-			.magic-help-btn {
-				width: 22px;
-				height: 22px;
-				border-radius: 50%;
-				border: 1px solid var(--background-modifier-border);
-				background: var(--background-secondary);
-				color: var(--text-muted);
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				cursor: pointer;
-			}
-			.magic-help-btn:hover {
-				color: var(--text-normal);
-				border-color: var(--text-accent);
-			}
-			.magic-help-tooltip {
-				position: absolute;
-				right: 0;
-				top: 28px;
-				min-width: 260px;
-				max-width: 320px;
-				background: var(--background-primary);
-				border: 1px solid var(--background-modifier-border);
-				border-radius: 8px;
-				padding: 8px 10px;
-				box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-				font-size: 11px;
-				line-height: 1.35;
-				opacity: 0;
-				visibility: hidden;
-				transition: opacity 0.15s ease, visibility 0.15s ease;
-				z-index: 9999;
-			}
-			.magic-help-wrap.is-open .magic-help-tooltip {
-				opacity: 1;
-				visibility: visible;
-			}
-			.magic-quick-insert {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 6px;
-				margin: 6px 0 12px 0;
-			}
-			.magic-quick-btn {
-				padding: 4px 8px;
-				border-radius: 999px;
-				border: 1px solid var(--background-modifier-border);
-				background: var(--background-secondary);
-				color: var(--text-muted);
-				cursor: pointer;
-				font-size: 11px;
-			}
-			.magic-quick-btn:hover {
-				color: var(--text-normal);
-				border-color: var(--text-accent);
-			}
-			.magic-folder-badge {
-				font-size: 8px;
-				background: var(--magic-folder-color, var(--text-accent));
-				color: white;
-				padding: 1px 4px;
-				border-radius: 3px;
-				margin-left: 4px;
-				text-transform: uppercase;
-				font-weight: bold;
-			}
-			@media (max-width: 768px) {
-				.modal.magic-folder-modal,
-				.modal-content.magic-folder-modal,
-				.magic-folder-modal {
-					width: 95vw;
-					max-width: 95vw;
-					min-width: 0;
-				}
-				.emoji-grid {
-					grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
-				}
-			}
-		`;
-		document.head.appendChild(this.styleEl);
 	}
 
 	getFileExplorer() {
@@ -1920,7 +1474,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		const magicIcon = document.createElement("span");
 		magicIcon.className = "magic-folder-icon";
 		if (magicFolder.hideIcon || magicFolder.customIconSize === 0) {
-			magicIcon.style.setProperty("display", "none", "important");
+			magicIcon.addClass("magic-folder-icon-hidden");
 		}
 
 		const offsetX = magicFolder.customIconOffsetX || 0;
@@ -1944,7 +1498,7 @@ export default class MagicFoldersPlugin extends Plugin {
 			} else if (magicFolder.emoji) {
 				magicIcon.textContent = magicFolder.emoji;
 				magicIcon.style.fontSize = `${size}px`;
-				magicIcon.style.display = "inline-block";
+				magicIcon.addClass("magic-folder-icon-emoji");
 				if (offsetX !== 0 || offsetY !== 0) {
 					magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 				}
@@ -1963,7 +1517,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		} else if (magicFolder.emoji) {
 			magicIcon.textContent = magicFolder.emoji;
 			magicIcon.style.fontSize = `${size}px`;
-			magicIcon.style.display = "inline-block";
+			magicIcon.addClass("magic-folder-icon-emoji");
 			if (offsetX !== 0 || offsetY !== 0) {
 				magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 			}
@@ -1986,16 +1540,14 @@ export default class MagicFoldersPlugin extends Plugin {
 		titleEl.appendChild(titleContent);
 		if (magicFolder.hideName) {
 			folderEl.addClass("magic-folder-icon-only");
-			titleContent.style.setProperty("display", "none", "important");
 		} else {
-			titleContent.style.removeProperty("display");
+			folderEl.removeClass("magic-folder-icon-only");
 		}
 		const loadingBadge = document.createElement("span");
-		loadingBadge.className = "magic-file-count";
+		loadingBadge.className = "magic-file-count magic-file-count-loading";
 		loadingBadge.textContent = "...";
-		loadingBadge.style.opacity = "0.5";
 		if (!this.settings.showFileCount) {
-			loadingBadge.style.display = "none";
+			loadingBadge.addClass("magic-is-hidden");
 		}
 		titleEl.appendChild(loadingBadge);
 		folderEl.appendChild(titleEl);
@@ -2020,7 +1572,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		const magicIcon = document.createElement("span");
 		magicIcon.className = "magic-folder-icon";
 		if (magicFolder.hideIcon || magicFolder.customIconSize === 0) {
-			magicIcon.style.setProperty("display", "none", "important");
+			magicIcon.addClass("magic-folder-icon-hidden");
 		}
 
 		const offsetX = magicFolder.customIconOffsetX || 0;
@@ -2044,7 +1596,7 @@ export default class MagicFoldersPlugin extends Plugin {
 			} else if (magicFolder.emoji) {
 				magicIcon.textContent = magicFolder.emoji;
 				magicIcon.style.fontSize = `${size}px`;
-				magicIcon.style.display = "inline-block";
+				magicIcon.addClass("magic-folder-icon-emoji");
 				if (offsetX !== 0 || offsetY !== 0) {
 					magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 				}
@@ -2062,7 +1614,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		} else if (magicFolder.emoji) {
 			magicIcon.textContent = magicFolder.emoji;
 			magicIcon.style.fontSize = `${size}px`;
-			magicIcon.style.display = "inline-block";
+			magicIcon.addClass("magic-folder-icon-emoji");
 			if (offsetX !== 0 || offsetY !== 0) {
 				magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 			}
@@ -2084,9 +1636,8 @@ export default class MagicFoldersPlugin extends Plugin {
 		titleEl.appendChild(titleContent);
 		if (magicFolder.hideName) {
 			folderEl.addClass("magic-folder-icon-only");
-			titleContent.style.setProperty("display", "none", "important");
 		} else {
-			titleContent.style.removeProperty("display");
+			folderEl.removeClass("magic-folder-icon-only");
 		}
 
 		if (this.settings.showFileCount) {
@@ -2108,7 +1659,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		folderEl.appendChild(titleEl);
 		const childrenEl = document.createElement("div");
 		childrenEl.className = "tree-item-children nav-folder-children";
-		childrenEl.style.display = magicFolder.collapsed ? "none" : "block";
+		childrenEl.toggleClass("magic-children-collapsed", !!magicFolder.collapsed);
 		const unreadSet = this.settings.highlightUnreadFiles && Array.isArray(magicFolder.unreadFilePaths)
 			? new Set(magicFolder.unreadFilePaths)
 			: null;
@@ -2125,11 +1676,11 @@ export default class MagicFoldersPlugin extends Plugin {
 			if (isCollapsed) {
 				folderEl.removeClass("is-collapsed");
 				collapseIcon.removeClass("is-collapsed");
-				childrenEl.style.display = "block";
+				childrenEl.removeClass("magic-children-collapsed");
 			} else {
 				folderEl.addClass("is-collapsed");
 				collapseIcon.addClass("is-collapsed");
-				childrenEl.style.display = "none";
+				childrenEl.addClass("magic-children-collapsed");
 			}
 			if (isCollapsed) {
 				this.updateUnreadBadgeInDom(magicFolder.id);
@@ -2578,10 +2129,6 @@ export default class MagicFoldersPlugin extends Plugin {
 		if (!this.settings.showTooltips || matchedFilters.length === 0) return;
 		const tooltip = document.createElement("div");
 		tooltip.className = "magic-file-tags-tooltip magic-file-tags-tooltip--body";
-		tooltip.style.position = "fixed";
-		tooltip.style.zIndex = "999999";
-		tooltip.style.opacity = "0";
-		tooltip.style.visibility = "hidden";
 		for (const filter of matchedFilters) {
 			const pill = document.createElement("span");
 			pill.className = "tag-pill";
@@ -2603,7 +2150,6 @@ export default class MagicFoldersPlugin extends Plugin {
 			if (y < minY) y = minY;
 			tooltip.style.left = `${x}px`;
 			tooltip.style.top = `${y}px`;
-			tooltip.style.transform = "translateX(-50%) translateY(-100%)";
 		};
 		const timers = this.tooltipTimers.get(tooltip);
 		const show = () => {
@@ -2787,8 +2333,9 @@ export default class MagicFoldersPlugin extends Plugin {
 		if (!iconWrap) return;
 
 		// Clear content
-		iconWrap.innerHTML = "";
-		iconWrap.style.transform = ""; // Reset wrapper transform
+		iconWrap.empty();
+		iconWrap.removeClass("magic-folder-icon-emoji");
+		iconWrap.style.removeProperty("transform"); // Reset wrapper transform
 
 		if (type === 'custom') {
 			const img = document.createElement("img");
@@ -2825,7 +2372,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		} else {
 			// Emoji / Text
 			iconWrap.style.fontSize = `${size}px`;
-			iconWrap.style.display = "inline-block";
+			iconWrap.addClass("magic-folder-icon-emoji");
 			iconWrap.style.transform = `translate(${x}px, ${y}px)`;
 		}
 	}
@@ -2874,14 +2421,6 @@ export default class MagicFoldersPlugin extends Plugin {
 			folderEl.addClass("magic-folder-icon-only");
 		} else {
 			folderEl.removeClass("magic-folder-icon-only");
-		}
-		const titleContent = folderEl.querySelector(".nav-folder-title-content");
-		if (titleContent) {
-			if (hide) {
-				titleContent.style.setProperty("display", "none", "important");
-			} else {
-				titleContent.style.removeProperty("display");
-			}
 		}
 	}
 	removeUnreadClassInDom(folderId, filePath) {
@@ -3186,7 +2725,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		const magicIcon = document.createElement("span");
 		magicIcon.className = "magic-folder-icon";
 		if (magicFolder.hideIcon || magicFolder.customIconSize === 0) {
-			magicIcon.style.setProperty("display", "none", "important");
+			magicIcon.addClass("magic-folder-icon-hidden");
 		}
 
 		const offsetX = magicFolder.customIconOffsetX || 0;
@@ -3210,7 +2749,7 @@ export default class MagicFoldersPlugin extends Plugin {
 			} else if (magicFolder.emoji) {
 				magicIcon.textContent = magicFolder.emoji;
 				magicIcon.style.fontSize = `${size}px`;
-				magicIcon.style.display = "inline-block";
+				magicIcon.addClass("magic-folder-icon-emoji");
 				if (offsetX !== 0 || offsetY !== 0) {
 					magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 				}
@@ -3229,7 +2768,7 @@ export default class MagicFoldersPlugin extends Plugin {
 		} else if (magicFolder.emoji) {
 			magicIcon.textContent = magicFolder.emoji;
 			magicIcon.style.fontSize = `${size}px`;
-			magicIcon.style.display = "inline-block";
+			magicIcon.addClass("magic-folder-icon-emoji");
 			if (offsetX !== 0 || offsetY !== 0) {
 				magicIcon.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 			}
@@ -3272,15 +2811,14 @@ export default class MagicFoldersPlugin extends Plugin {
 		// --- Correction CSS pour Hide Name ---
 		if (magicFolder.hideName) {
 			folderEl.addClass("magic-folder-icon-only");
-			titleContent.style.setProperty("display", "none", "important");
 		} else {
-			titleContent.style.removeProperty("display");
+			folderEl.removeClass("magic-folder-icon-only");
 		}
 
 		this.setupDragAndDrop(folderEl, titleEl, magicFolder);
 		const childrenEl = document.createElement("div");
 		childrenEl.className = "tree-item-children nav-folder-children";
-		childrenEl.style.display = magicFolder.collapsed ? "none" : "block";
+		childrenEl.toggleClass("magic-children-collapsed", !!magicFolder.collapsed);
 		const unreadSet = this.settings.highlightUnreadFiles && Array.isArray(magicFolder.unreadFilePaths)
 			? new Set(magicFolder.unreadFilePaths)
 			: null;
@@ -3297,11 +2835,11 @@ export default class MagicFoldersPlugin extends Plugin {
 			if (isCollapsed) {
 				folderEl.removeClass("is-collapsed");
 				collapseIcon.removeClass("is-collapsed");
-				childrenEl.style.display = "block";
+				childrenEl.removeClass("magic-children-collapsed");
 			} else {
 				folderEl.addClass("is-collapsed");
 				collapseIcon.addClass("is-collapsed");
-				childrenEl.style.display = "none";
+				childrenEl.addClass("magic-children-collapsed");
 			}
 			if (isCollapsed) {
 				this.updateUnreadBadgeInDom(magicFolder.id);
@@ -3634,11 +3172,7 @@ class MagicFolderModal extends Modal {
 				if (folderEl) {
 					const iconWrap = folderEl.querySelector(".magic-folder-icon") as HTMLElement;
 					if (iconWrap) {
-						if (value || this.folder.customIconSize === 0) {
-							iconWrap.style.setProperty("display", "none", "important");
-						} else {
-							iconWrap.style.removeProperty("display");
-						}
+						iconWrap.toggleClass("magic-folder-icon-hidden", value || this.folder.customIconSize === 0);
 					}
 				}
 				if (!this.isNew) {
@@ -3654,21 +3188,11 @@ class MagicFolderModal extends Modal {
 		const colorInput = colorContainer.createEl("input", { type: "color" });
 		colorInput.className = "magic-folder-color-input";
 
-		const noColorBtn = colorContainer.createEl("button", { text: "✕", title: "Use default Obsidian styling" });
-		noColorBtn.style.marginLeft = "8px";
-		noColorBtn.style.padding = "4px 8px";
-		noColorBtn.style.cursor = "pointer";
+		const noColorBtn = colorContainer.createEl("button", { text: "✕", title: "Use default Obsidian styling", cls: "magic-no-color-btn" });
 
 		const updateColorUI = () => {
-			if (this.folder.useDefaultColor) {
-				colorInput.style.opacity = "0.5";
-				noColorBtn.style.backgroundColor = "var(--interactive-accent)";
-				noColorBtn.style.color = "var(--text-on-accent)";
-			} else {
-				colorInput.style.opacity = "1";
-				noColorBtn.style.backgroundColor = "";
-				noColorBtn.style.color = "";
-			}
+			colorInput.toggleClass("is-default-color", !!this.folder.useDefaultColor);
+			noColorBtn.toggleClass("is-active", !!this.folder.useDefaultColor);
 		};
 		updateColorUI();
 
@@ -3836,10 +3360,7 @@ class MagicFolderModal extends Modal {
 		customIconSizeValue = sizeWrap.createEl("span", { text: `${currentSize}px` });
 
 		// Offset Container
-		const offsetContainer = iconAdjustWrap.createDiv();
-		offsetContainer.style.display = "flex";
-		offsetContainer.style.gap = "10px";
-		offsetContainer.style.marginTop = "8px";
+		const offsetContainer = iconAdjustWrap.createDiv({ cls: "magic-custom-icon-offset-row" });
 
 		// Y Offset
 		const yWrap = offsetContainer.createDiv({ cls: "magic-custom-icon-offset" });
@@ -3886,11 +3407,7 @@ class MagicFolderModal extends Modal {
 				if (folderEl) {
 					const iconWrap = folderEl.querySelector(".magic-folder-icon") as HTMLElement;
 					if (iconWrap) {
-						if (this.folder.hideIcon || s === 0) {
-							iconWrap.style.setProperty("display", "none", "important");
-						} else {
-							iconWrap.style.removeProperty("display");
-						}
+						iconWrap.toggleClass("magic-folder-icon-hidden", Boolean(this.folder.hideIcon || s === 0));
 					}
 				}
 			}
@@ -3971,12 +3488,11 @@ class MagicFolderModal extends Modal {
 
 			// Preview Image Element (hidden if not custom)
 			const previewRow = customIconWrap.createDiv({ cls: "magic-custom-icon-preview-row" });
-			customIconPreview = previewRow.createEl("img", { cls: "magic-folder-custom-icon" });
-			customIconPreview.style.display = "none"; // Hidden by default until selected
+			customIconPreview = previewRow.createEl("img", { cls: "magic-folder-custom-icon magic-custom-icon-preview" });
 
 			// Logic to show preview if custom icon is already active
 			if (this.folder.customIconSourcePath || this.folder.customIconPath) {
-				customIconPreview.style.display = "inline-block";
+				customIconPreview.addClass("is-visible");
 				const path = this.folder.customIconSourcePath || this.folder.customIconPath;
 				this.plugin.loadIconIntoImg(path, customIconPreview);
 				// Apply current styles
@@ -4009,7 +3525,7 @@ class MagicFolderModal extends Modal {
 						}
 						btn.addEventListener("click", () => {
 							btn.classList.add("selected");
-							customIconPreview.style.display = "inline-block";
+							customIconPreview.addClass("is-visible");
 							void applyCustomIcon(filePath);
 						});
 					}
@@ -4031,7 +3547,7 @@ class MagicFolderModal extends Modal {
 						}
 						btn.addEventListener("click", () => {
 							btn.classList.add("selected");
-							customIconPreview.style.display = "inline-block";
+							customIconPreview.addClass("is-visible");
 							void applyCustomIcon(file.path);
 						});
 					}
@@ -4178,14 +3694,9 @@ class DoMagicModal extends Modal {
 		const folderName = (this.folder.name || '').trim();
 		if (folderName) {
 			const contextEl = titleEl.createSpan({ cls: 'magic-do-title-context' });
-			contextEl.style.marginLeft = '8px';
 			contextEl.style.color = this.folder.color || 'var(--text-muted)';
 
 			const iconEl = contextEl.createSpan({ cls: 'magic-do-title-icon' });
-			iconEl.style.display = 'inline-flex';
-			iconEl.style.alignItems = 'center';
-			iconEl.style.justifyContent = 'center';
-			iconEl.style.verticalAlign = 'middle';
 
 			if (this.folder.customIconPath) {
 				const resourcePath = this.plugin.getCustomIconResource(this.folder.customIconPath);
@@ -4193,8 +3704,6 @@ class DoMagicModal extends Modal {
 					const img = iconEl.createEl('img');
 					img.src = resourcePath;
 					img.className = 'magic-folder-custom-icon';
-					img.style.width = '16px';
-					img.style.height = '16px';
 				}
 			}
 			if (iconEl.childElementCount === 0) {
@@ -4202,11 +3711,6 @@ class DoMagicModal extends Modal {
 					iconEl.textContent = this.folder.emoji;
 				} else {
 					setIcon(iconEl, this.folder.icon || 'folder');
-					const svg = iconEl.querySelector('svg');
-					if (svg) {
-						svg.style.width = '16px';
-						svg.style.height = '16px';
-					}
 				}
 			}
 
@@ -4249,12 +3753,6 @@ class DoMagicModal extends Modal {
 		this.renderFilters();
 
 		const logicContainer = contentEl.createDiv('logic-selector-container');
-		logicContainer.style.cssText = `
-			display: flex;
-			gap: 8px;
-			margin: 12px 0;
-			align-items: center;
-		`;
 
 		logicContainer.createSpan({ text: t('do_magic_logic_label'), cls: 'setting-item-description' });
 
@@ -4301,7 +3799,6 @@ class DoMagicModal extends Modal {
 		}
 
 		const inputWrapper = contentEl.createDiv('filter-input-wrapper');
-		inputWrapper.style.position = 'relative';
 
 		const inputContainer = inputWrapper.createDiv('filter-input-container');
 
@@ -4336,20 +3833,6 @@ class DoMagicModal extends Modal {
 		}
 
 		this.suggestionsContainer = inputWrapper.createDiv('magic-suggestions');
-		this.suggestionsContainer.style.cssText = `
-			position: absolute;
-			top: 100%;
-			left: 0;
-			right: 0;
-			max-height: 200px;
-			overflow-y: auto;
-			background: var(--background-primary);
-			border: 1px solid var(--background-modifier-border);
-			border-radius: 6px;
-			z-index: 1000;
-			display: none;
-			box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-		`;
 
 		this.filterInput.addEventListener('input', () => this.onInputChange());
 		this.filterInput.addEventListener('keydown', (e) => this.onInputKeydown(e));
@@ -4359,16 +3842,10 @@ class DoMagicModal extends Modal {
 		this.filterInput.addEventListener('focus', () => this.onInputChange());
 
 		contentEl.createEl('h3', { text: t('do_magic_preview'), cls: 'setting-item-name' });
-		this.previewContainer = contentEl.createDiv();
-		this.previewContainer.style.maxHeight = '200px';
-		this.previewContainer.style.overflow = 'auto';
-		this.previewContainer.style.background = 'var(--background-secondary)';
-		this.previewContainer.style.padding = '8px';
-		this.previewContainer.style.borderRadius = '4px';
+		this.previewContainer = contentEl.createDiv({ cls: 'magic-do-preview-container' });
 		this.updatePreview();
 
-		const buttonContainer = contentEl.createDiv({ cls: 'modal-button-container' });
-		buttonContainer.style.marginTop = '16px';
+		const buttonContainer = contentEl.createDiv({ cls: 'modal-button-container magic-do-modal-buttons' });
 
 		const cancelBtn = buttonContainer.createEl('button', { text: t('modal_cancel') });
 		cancelBtn.addEventListener('click', () => this.close());
@@ -4439,39 +3916,27 @@ class DoMagicModal extends Modal {
 		this.selectedSuggestionIndex = -1;
 
 		if (suggestions.length === 0) {
-			this.suggestionsContainer.style.display = 'none';
+			this.suggestionsContainer.removeClass('is-open');
 			return;
 		}
 
-		this.suggestionsContainer.style.display = 'block';
+		this.suggestionsContainer.addClass('is-open');
 
 		for (let i = 0; i < suggestions.length; i++) {
 			const suggestion = suggestions[i];
-			const item = this.suggestionsContainer.createDiv('magic-suggestion-item');
+			const item = this.suggestionsContainer.createDiv(`magic-suggestion-item magic-suggestion-item--${suggestion.type}`);
 			item.dataset.index = String(i);
-			item.style.cssText = `
-				padding: 8px 12px;
-				cursor: pointer;
-				display: flex;
-				align-items: center;
-				gap: 8px;
-				border-bottom: 1px solid var(--background-modifier-border);
-			`;
 
-			const icon = item.createSpan();
-			icon.style.opacity = '0.7';
+			const icon = item.createSpan({ cls: 'magic-suggestion-icon' });
 			switch (suggestion.type) {
 				case 'tag':
 					setIcon(icon, 'hash');
-					item.style.color = 'var(--text-accent)';
 					break;
 				case 'link':
 					setIcon(icon, 'link');
-					item.style.color = 'var(--text-accent-hover)';
 					break;
 				case 'extension':
 					setIcon(icon, 'file');
-					item.style.color = 'var(--text-muted)';
 					break;
 			}
 
@@ -4479,14 +3944,14 @@ class DoMagicModal extends Modal {
 
 			item.addEventListener('mouseenter', () => {
 				this.suggestionsContainer?.querySelectorAll('.magic-suggestion-item').forEach(el => {
-					(el as HTMLElement).style.background = '';
+					el.classList.remove('is-selected');
 				});
-				item.style.background = 'var(--background-modifier-hover)';
+				item.addClass('is-selected');
 				this.selectedSuggestionIndex = i;
 			});
 
 			item.addEventListener('mouseleave', () => {
-				item.style.background = '';
+				item.removeClass('is-selected');
 			});
 
 			item.addEventListener('click', () => {
@@ -4546,9 +4011,7 @@ class DoMagicModal extends Modal {
 
 	highlightSuggestion(items: NodeListOf<Element>) {
 		items.forEach((item, index) => {
-			(item as HTMLElement).style.background = index === this.selectedSuggestionIndex
-				? 'var(--background-modifier-hover)'
-				: '';
+			item.classList.toggle('is-selected', index === this.selectedSuggestionIndex);
 		});
 
 		if (items[this.selectedSuggestionIndex]) {
@@ -4558,7 +4021,7 @@ class DoMagicModal extends Modal {
 
 	hideSuggestions() {
 		if (this.suggestionsContainer) {
-			this.suggestionsContainer.style.display = 'none';
+			this.suggestionsContainer.removeClass('is-open');
 		}
 		this.selectedSuggestionIndex = -1;
 	}
@@ -4682,8 +4145,7 @@ class DoMagicModal extends Modal {
 			`;
 			labelEl.textContent = logicLabels[logic];
 
-			const tagsContainer = groupEl.createDiv('filter-tags');
-			tagsContainer.style.cssText = 'display: flex; flex-wrap: wrap; gap: 4px;';
+			const tagsContainer = groupEl.createDiv('filter-tags magic-filter-tags');
 
 			for (const filter of filters) {
 				const filterIndex = this.folder.filters.indexOf(filter);
@@ -4744,25 +4206,27 @@ class DoMagicModal extends Modal {
 		}
 
 		const countEl = this.previewContainer.createEl('p');
-		countEl.innerHTML = t('do_magic_preview_count', { count: files.length });
+		const previewText = t('do_magic_preview_count', { count: files.length });
+		const strongMatch = previewText.match(/^(.*?)<strong>(.*?)<\/strong>(.*)$/);
+		if (strongMatch) {
+			if (strongMatch[1]) countEl.appendText(strongMatch[1]);
+			countEl.createEl('strong', { text: strongMatch[2] });
+			if (strongMatch[3]) countEl.appendText(strongMatch[3]);
+		} else {
+			countEl.textContent = previewText;
+		}
 
-		const listEl = this.previewContainer.createEl('ul');
-		listEl.style.marginTop = '8px';
-		listEl.style.paddingLeft = '20px';
+		const listEl = this.previewContainer.createEl('ul', { cls: 'magic-do-preview-list' });
 
 		const displayFiles = files.slice(0, 15);
 		for (const file of displayFiles) {
-			const li = listEl.createEl('li');
+			const li = listEl.createEl('li', { cls: 'magic-do-preview-item' });
 			li.textContent = file.basename;
-			li.style.fontSize = '12px';
-			li.style.color = 'var(--text-muted)';
 		}
 
 		if (files.length > 15) {
-			const moreEl = listEl.createEl('li');
+			const moreEl = listEl.createEl('li', { cls: 'magic-do-preview-more' });
 			moreEl.textContent = `... and ${files.length - 15} more`;
-			moreEl.style.fontStyle = 'italic';
-			moreEl.style.color = 'var(--text-faint)';
 		}
 	}
 
